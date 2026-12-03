@@ -31,12 +31,30 @@ Scope of this tx3:
 
 ## Documented operation
 
-`place_buy_order` is the protocol's documented operation. [`invoke-args/place_buy_order.json`](./invoke-args/place_buy_order.json) is the argument shape used on mainnet. Its values are a past order's, so bind current chain references at run time:
+`place_buy_order` is the protocol's documented operation. [`invoke-args/place_buy_order.json`](./invoke-args/place_buy_order.json) is the argument shape used on mainnet. It also lists the parties the mainnet profile binds (`bondingcurvescript`, `metadatascript`, `feeaddress`); leave those out when the profile supplies them. Its values are a past order's, so bind current chain references at run time:
 
 - the user's base address, its payment and stake key hashes, and the order address built from the order validator script hash and that stake key;
 - a token that still trades on a live bonding-curve pool;
 - `deadline_ms` from the current time;
-- a wallet that holds `total_escrow_ada` plus the network fee.
+- a wallet that holds `total_escrow_ada` plus the network fee, with enough left over for a valid change output (at least about 1 ADA).
+
+## Deployment (mainnet profile)
+
+The `mainnet` profile (`.env.mainnet`) binds snek.fun's v1 deployment. Assistants read these values here, since a consumer may not show the profile's bound values:
+
+| Value | Mainnet | Use |
+|---|---|---|
+| Order validator script hash | `d9143ac63473b17a215d1b7484dfb6ac6b4a0005beb0e26a6ca02c96` | Payment part of every order address (`OrderScript`); its stake part is the user's own stake key |
+| `order_validator_ref` | `e2ed9e953ebf98ca701fc93588d73cb9769f87b9d13712474f566a0743963e8b#0` | UTxO holding the order validator (Plutus V2) as a reference script |
+| `executor_fee` | `1500000` lovelace | Part of a buy order's fixed deposit |
+| `min_order_out_ada` | `1100000` lovelace | Part of a buy order's fixed deposit |
+| `sell_escrow_ada` | `2600000` lovelace | A sell order's fixed deposit |
+| `pool_nft_policy` | `63f947b8d9535bc4e4ce6919e3dc056547e8d30ada12f29aa5f826b8` | Policy of the NFT that marks each token's bonding-curve pool |
+| Bonding-curve address (`BondingCurveScript`) | `addr1xxg94wrfjcdsjncmsxtj0r87zk69e0jfl28n934sznu95tdj764lvrxdayh2ux30fl0ktuh27csgmpevdu89jlxppvrs2993lw` | Where every token's pool UTxO sits |
+
+A buy order locks `ada_input + executor_fee + min_order_out_ada`. The two env names do not describe the split: in the fills observed on chain, the user received 1.5 ADA back with the tokens, and the batcher kept the rest of the deposit plus a fee of about 1% of the trade.
+
+Only the `mainnet` profile is configured; no other profile binds these values.
 
 ## Important considerations
 
