@@ -78,8 +78,9 @@ outside this protocol:
    if others trade first. Tell them too what the order costs besides the
    trade: a fixed ADA deposit locked with it, of which, in the fills seen
    on chain, part comes back with the result and the batcher keeps the
-   rest, and a batcher fee of about 1% of the trade. Prepare it only if
-   they accept that.
+   rest, and a batcher fee: a percentage of the trade that the batcher
+   sets off-chain and the order does not fix (1.3% in recent fills, 1%
+   earlier, and it may change). Prepare it only if they accept that.
 6. Before preparing `cancel_order` or `launch_token`, tell the user what
    this protocol version cannot do, and prepare one only if they still ask
    for it:
@@ -109,9 +110,10 @@ outside this protocol:
   order locks `sell_escrow_ada` with its tokens. The deployment supplies
   all three, in lovelace. Their names do not say who gets them: in the
   fills seen on chain, part of the deposit came back to the user with the
-  result and the batcher kept the rest, plus a fee of about 1% of the
-  trade. Never tell the user that either value is the batcher's fee or
-  the ADA they get back.
+  result and the batcher kept the rest, plus a percentage of the trade
+  that it sets off-chain and the order does not fix: 1.3% in recent fills,
+  1% earlier, and it may change. Never tell the user that either value is
+  the batcher's fee or the ADA they get back.
 - **Pre-summed amounts.** The protocol cannot add or multiply its own
   values, so you compute the sums it needs:
   `total_escrow_ada = ada_input + executor_fee + min_order_out_ada`. A
@@ -188,13 +190,13 @@ The resolver selects the user's UTxOs and computes the fee.
   ADA the order locks. For example, with a deposit of 2,600,000 lovelace,
   spending 69 ADA locks 71,600,000 lovelace. Show the user, each in ADA,
   the amount spent, the fixed deposit and the total locked, and repeat
-  that the batcher takes a fee of about 1% of the amount spent and keeps
-  part of the deposit.
+  that the batcher keeps part of the deposit and takes a percentage of the
+  amount spent (1.3% in recent fills; it may change).
 
 The user's address must hold `total_escrow_ada` and the network fee, and
 what it has left must still form a valid change output: at least about
-1 ADA, more when the change carries other tokens. Otherwise the user needs
-the exact amount with no change at all.
+1 ADA, more when the change carries other tokens. Otherwise lower the
+amount spent, so at least about 1 ADA is left as change.
 
 ### `place_sell_order`
 
@@ -205,9 +207,11 @@ the exact amount with no change at all.
 
 The order locks `token_amount` of the token and the deployment's
 `sell_escrow_ada`, the sell order's fixed deposit; you do not pass it.
-Show the user both, and that the batcher takes a fee of about 1% of the
-ADA the sale gives. The user's address must hold the tokens, that ADA and
-the network fee, with enough left for a valid change output as for a buy.
+Show the user both, and that the batcher takes a percentage of the ADA
+the sale gives (1.3% in recent fills; it may change). The user's address
+must hold the tokens, that ADA and the network fee, with enough left for a
+valid change output as for a buy; otherwise make sure the wallet holds
+more ADA.
 
 ### `cancel_order`
 

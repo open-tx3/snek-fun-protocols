@@ -52,7 +52,7 @@ The `mainnet` profile (`.env.mainnet`) binds snek.fun's v1 deployment. Assistant
 | `pool_nft_policy` | `63f947b8d9535bc4e4ce6919e3dc056547e8d30ada12f29aa5f826b8` | Policy of the NFT that marks each token's bonding-curve pool |
 | Bonding-curve address (`BondingCurveScript`) | `addr1xxg94wrfjcdsjncmsxtj0r87zk69e0jfl28n934sznu95tdj764lvrxdayh2ux30fl0ktuh27csgmpevdu89jlxppvrs2993lw` | Where every token's pool UTxO sits |
 
-A buy order locks `ada_input + executor_fee + min_order_out_ada`. The two env names do not describe the split: in the fills observed on chain, the user received 1.5 ADA back with the tokens, and the batcher kept the rest of the deposit plus a fee of about 1% of the trade.
+A buy order locks `ada_input + executor_fee + min_order_out_ada`. The two env names do not describe the split: in the fills observed on chain, the user received 1.5 ADA back with the tokens, and the batcher kept the rest of the deposit plus a percentage of the trade. The batcher sets that percentage off-chain and the order does not fix it: it was 1.3% in the fills observed in December 2026 and 1% in earlier ones, and it may change.
 
 Only the `mainnet` profile is configured; no other profile binds these values.
 
