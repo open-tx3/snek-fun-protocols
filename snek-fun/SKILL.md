@@ -17,7 +17,7 @@ dependencies:
     description: The token's live bonding-curve pool, read from a chain explorer or the token's snek.fun page at the time of preparation. A UTxO at the deployment's bonding-curve address holding a pool NFT under the deployment's pool_nft_policy, whose datum names the token's policy id and asset name as its base asset.
     required_for: [place_buy_order, place_sell_order]
   - id: token-balance
-    description: How many base units of the token the user's wallet holds, read from their wallet or a chain explorer.
+    description: How many base units of the token the user's own address (the User party) holds, read for that address from a chain explorer or from the user. A wallet's total can include other addresses of the same wallet.
     required_for: [place_sell_order]
   - id: open-order
     description: The user's unfilled order, as the transaction hash and output index of its UTxO at their order address, with its decoded datum, read from a chain explorer or the user's snek.fun order history.
@@ -185,7 +185,8 @@ The resolver selects the user's UTxOs and computes the fee.
 - `User`, `OrderScript`, `user_pkh`, `user_stake_key`, `token_policy`,
   `token_name`, `empty_bytes`, `deadline_ms`: as above.
 - `ada_input`: the lovelace the batcher spends buying the token. Ask the
-  user how much ADA they want to spend.
+  user how much ADA they want to spend; it must be more than zero, since
+  an order that spends nothing still locks the deposit.
 - `total_escrow_ada`: `ada_input + executor_fee + min_order_out_ada`, the
   ADA the order locks. For example, with a deposit of 2,600,000 lovelace,
   spending 69 ADA locks 71,600,000 lovelace. Show the user, each in ADA,
@@ -195,25 +196,37 @@ The resolver selects the user's UTxOs and computes the fee.
 
 The user's address must hold `total_escrow_ada` and the network fee, and
 what it has left must still form a valid change output: at least about
-1 ADA, more when the change carries other tokens. Otherwise tell the
-user how much is missing and ask them to spend less or add ADA, so a
-valid change output is left; repeat the new amount and its breakdown
-back, and prepare only once they accept it.
+1 ADA, more when the change carries other tokens. You cannot see its
+balance, so you learn that it falls short only when preparation fails.
+Then tell the user their address does not hold enough ADA for this
+amount, the deposit, the network fee and a valid change output, or its
+funds are not yet visible to the resolver, and ask them to spend less
+(still more than zero) or add ADA to this address. State no figure for
+what is missing. Repeat the new amount and its breakdown back, and
+prepare only once they accept it.
 
 ### `place_sell_order`
 
 - `User`, `OrderScript`, `user_pkh`, `user_stake_key`, `token_policy`,
   `token_name`, `empty_bytes`, `deadline_ms`: as above.
 - `token_amount`: how many base units of the token to sell. Ask the user;
-  it must not exceed what their wallet holds (dependency `token-balance`).
+  it must be more than zero and must not exceed what the `User` address
+  holds (dependency `token-balance`). A wallet that spreads its funds
+  across several addresses can show a larger total than that address
+  holds.
 
 The order locks `token_amount` of the token and the deployment's
 `sell_escrow_ada`, the sell order's fixed deposit; you do not pass it.
 Show the user both, and that the batcher takes a percentage of the ADA
 the sale gives (1.3% in recent fills; it may change). The user's address
 must hold the tokens, `sell_escrow_ada` and the network fee, with enough
-left for a valid change output as for a buy; otherwise tell the user to
-add ADA.
+left for a valid change output as for a buy. If preparation fails for
+lack of funds, tell the user this address may hold fewer than
+`token_amount` of the token or too little ADA, or its funds are not yet
+visible to the resolver. Ask them to sell fewer tokens or move the
+tokens to this address if the tokens may be short, and to add ADA to
+this address if the ADA may be short. State no figure for what is
+missing. Repeat a new amount back, and prepare only once they accept it.
 
 ### `cancel_order`
 
@@ -315,9 +328,10 @@ permitted executor, the factory witness and the parties
   can't confirm this token still trades on its snek.fun bonding curve.
   Please share the token's snek.fun page or its policy id so I can check
   before preparing an order."
-- `token-balance`: how many tokens the user holds. When you cannot read
-  it, say: "I can't see how many of this token you hold. Please check your
-  wallet and tell me the amount in base units."
+- `token-balance`: how many tokens the user's address holds. When you
+  cannot read it, say: "I can't see how many of this token your address
+  holds. Please look up this address in a chain explorer and tell me the
+  amount in base units; your wallet's total may include other addresses."
 - `open-order`: the user's unfilled order. When you cannot read it, say:
   "I need the order you want to cancel. Please share its transaction hash
   and output index from your snek.fun order history or a chain explorer."
