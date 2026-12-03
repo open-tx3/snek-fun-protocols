@@ -195,8 +195,10 @@ The resolver selects the user's UTxOs and computes the fee.
 
 The user's address must hold `total_escrow_ada` and the network fee, and
 what it has left must still form a valid change output: at least about
-1 ADA, more when the change carries other tokens. Otherwise lower the
-amount spent, so at least about 1 ADA is left as change.
+1 ADA, more when the change carries other tokens. Otherwise tell the
+user how much is missing and ask them to spend less or add ADA, so a
+valid change output is left; repeat the new amount and its breakdown
+back, and prepare only once they accept it.
 
 ### `place_sell_order`
 
@@ -209,9 +211,9 @@ The order locks `token_amount` of the token and the deployment's
 `sell_escrow_ada`, the sell order's fixed deposit; you do not pass it.
 Show the user both, and that the batcher takes a percentage of the ADA
 the sale gives (1.3% in recent fills; it may change). The user's address
-must hold the tokens, that ADA and the network fee, with enough left for a
-valid change output as for a buy; otherwise make sure the wallet holds
-more ADA.
+must hold the tokens, `sell_escrow_ada` and the network fee, with enough
+left for a valid change output as for a buy; otherwise tell the user to
+add ADA.
 
 ### `cancel_order`
 
