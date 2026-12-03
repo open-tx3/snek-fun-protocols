@@ -6,6 +6,8 @@ The launchpad is designed around the same playbook popularised by Solana's pump.
 
 This tx3 covers the **user-facing flow** of the v1 protocol: placing buy / sell orders against a token's bonding curve, cancelling orders, and launching new tokens. Pool fills (the actual bonding-curve trades) are executed by snek.fun's permitted-executor batcher and are out of scope.
 
+Assistants preparing these transactions follow the protocol's consumption skill, [`SKILL.md`](./SKILL.md).
+
 ## Overview
 
 Each token launched on snek.fun has its own bonding-curve pool. Trades follow a two-step model:
@@ -26,6 +28,15 @@ Scope of this tx3:
 | `place_sell_order` | Deposit tokens at the order validator; the batcher will return ADA |
 | `cancel_order` | Spend a user's own order UTxO back to their wallet (`Cancel` redeemer) |
 | `launch_token` | Mint a new token (1B supply), seed its bonding-curve pool, deposit metadata, and pay the launch fee |
+
+## Documented operation
+
+`place_buy_order` is the protocol's documented operation. [`invoke-args/place_buy_order.json`](./invoke-args/place_buy_order.json) is the argument shape used on mainnet. Its values are a past order's, so bind current chain references at run time:
+
+- the user's base address, its payment and stake key hashes, and the order address built from the order validator script hash and that stake key;
+- a token that still trades on a live bonding-curve pool;
+- `deadline_ms` from the current time;
+- a wallet that holds `total_escrow_ada` plus the network fee.
 
 ## Important considerations
 
